@@ -143,6 +143,86 @@
   }
   // Reduced motion and no-IO browsers keep the final values already in the HTML.
 
+  /* ---- Cookie consent --------------------------------------------------
+     The site sets no cookies today; this is in place for tools added later.
+     Anything optional (analytics, embeds, tags) must be written inert as
+       <script type="text/plain" data-consent="optional" src="..."></script>
+     and is only switched on once the visitor accepts. Scripts can also
+     listen for the 'iim:consent' event on document. The choice itself is kept
+     in localStorage, which needs no consent, and is asked again after a year. */
+  var CONSENT_KEY = 'iim-consent';
+  var CONSENT_DAYS = 365;
+
+  var readConsent = function () {
+    try {
+      var saved = JSON.parse(localStorage.getItem(CONSENT_KEY));
+      if (saved && Date.now() - saved.at < CONSENT_DAYS * 864e5) return saved.choice;
+    } catch (e) { /* storage blocked or corrupt: ask again */ }
+    return null;
+  };
+
+  var enableOptional = function () {
+    [].forEach.call(document.querySelectorAll('script[type="text/plain"][data-consent]'), function (old) {
+      var s = document.createElement('script');
+      [].forEach.call(old.attributes, function (a) {
+        if (a.name !== 'type') s.setAttribute(a.name, a.value);
+      });
+      s.text = old.text;
+      old.parentNode.replaceChild(s, old);
+    });
+  };
+
+  var banner = null;
+
+  var saveConsent = function (choice) {
+    var before = readConsent();
+    try {
+      localStorage.setItem(CONSENT_KEY, JSON.stringify({ choice: choice, at: Date.now() }));
+    } catch (e) { /* the banner simply returns next visit */ }
+    banner.hidden = true;
+    // Scripts already running cannot be unloaded, so withdrawing consent
+    // reloads the page without them.
+    if (before === 'accepted' && choice === 'rejected') { location.reload(); return; }
+    if (choice === 'accepted') enableOptional();
+    document.dispatchEvent(new CustomEvent('iim:consent', { detail: choice }));
+  };
+
+  var showConsent = function () {
+    if (!banner) {
+      banner = document.createElement('section');
+      banner.className = 'consent';
+      banner.setAttribute('aria-label', 'Cookie consent');
+      banner.innerHTML =
+        '<div class="consent__inner">' +
+          '<p class="consent__text"><strong>Cookies.</strong> We would like to use optional ' +
+          'cookies to understand how this site is used. They are only set if you accept, ' +
+          'and you can change your choice at any time from Cookie settings at the foot of ' +
+          'every page.</p>' +
+          '<div class="consent__actions">' +
+            '<button class="btn btn--sm consent__btn" type="button" data-choice="rejected">Reject</button>' +
+            '<button class="btn btn--sm consent__btn" type="button" data-choice="accepted">Accept</button>' +
+          '</div>' +
+        '</div>';
+      banner.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-choice]');
+        if (btn) saveConsent(btn.getAttribute('data-choice'));
+      });
+      document.body.appendChild(banner);
+    }
+    banner.hidden = false;
+  };
+
+  var consent = readConsent();
+  if (consent === 'accepted') enableOptional();
+  if (!consent) showConsent();
+
+  [].forEach.call(document.querySelectorAll('.consent-open'), function (btn) {
+    btn.addEventListener('click', function () {
+      showConsent();
+      banner.querySelector('[data-choice]').focus();
+    });
+  });
+
   /* ---- Scroll reveal -------------------------------------------------- */
   if (supportsIO) {
     root.classList.add('js');

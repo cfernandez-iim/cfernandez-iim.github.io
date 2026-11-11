@@ -633,6 +633,81 @@ section[id], main[id] { scroll-margin-top: calc(var(--nav-h) + 12px); }
 }
 .foot__nav a:hover { color: var(--accent); }
 
+/* A button, since it opens the consent bar rather than going anywhere, but
+   dressed as one more footer link. */
+.consent-open {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--on-dark-dim);
+  font-family: 'Outfit', 'Century Gothic', system-ui, sans-serif;
+  font-size: 0.9375rem;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  cursor: pointer;
+}
+.consent-open:hover { color: var(--accent); }
+
+/* ---------- Cookie consent ---------------------------------------------- */
+
+/* A bar along the bottom, not a modal: the page stays usable behind it.
+   Accept and Reject share one style so neither is the easier click. */
+.consent {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 60;
+  padding: 18px var(--gutter);
+  background: var(--dark-deep);
+  border-top: 1px solid var(--rule-dark);
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.18);
+  color: var(--on-dark);
+}
+.consent[hidden] { display: none; }
+
+.consent__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 32px;
+  max-width: var(--page);
+  margin: 0 auto;
+}
+
+.consent__text {
+  flex: 1 1 420px;
+  max-width: 78ch;
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.consent__text strong { color: var(--on-dark); }
+
+.consent__actions {
+  display: flex;
+  gap: 12px;
+}
+
+/* .btn is written for links; a <button> brings its own border. */
+.consent__btn {
+  border: 0;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .consent { animation: consentIn 0.5s var(--ease) both; }
+  @keyframes consentIn { from { transform: translateY(100%); } }
+}
+
+@media (max-width: 620px) {
+  .consent__actions { width: 100%; }
+  .consent__btn { flex: 1; }
+}
+
+@media print {
+  .consent, .consent-open { display: none !important; }
+}
+
 /* ---------- Responsive -------------------------------------------------- */
 
 /* The bar collapses to a toggle here. The number tracks the type: at the
