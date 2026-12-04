@@ -1,7 +1,7 @@
 /* Mandate records. Updated by hand in December 2026 from the Track Record
    review; the earlier source, iim-project-credentials.json and
    build-mandates-data.py, predates it, so regenerating from there would
-   undo the update. An empty client, clientType or year is left off the card. */
+   undo the update. An empty client, clientType or year shows as a dash on the card. */
 window.IIM_SECTORS = [
   {
     "sector": "Managed Lanes",

@@ -88,10 +88,14 @@
     });
   }
 
-  // A fact the record leaves empty (a confidential client, a year still to
-  // confirm) is left off the card rather than shown blank.
+  // Every card carries the same four facts so the grid reads evenly. One the
+  // record has no value for yet shows a quiet dash, and screen readers hear
+  // "Not specified" rather than a bare dash.
   function fact(label, value) {
-    return value ? '<dt>' + label + '</dt><dd>' + escapeHtml(value) + '</dd>' : '';
+    return '<dt>' + label + '</dt>' + (value
+      ? '<dd>' + escapeHtml(value) + '</dd>'
+      : '<dd class="is-empty"><span aria-hidden="true">&ndash;</span>' +
+        '<span class="sr-only">Not specified</span></dd>');
   }
 
   function cardHtml(m, i) {
