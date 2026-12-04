@@ -88,6 +88,12 @@
     });
   }
 
+  // A fact the record leaves empty (a confidential client, a year still to
+  // confirm) is left off the card rather than shown blank.
+  function fact(label, value) {
+    return value ? '<dt>' + label + '</dt><dd>' + escapeHtml(value) + '</dd>' : '';
+  }
+
   function cardHtml(m, i) {
     var hasDetail = !!m.description;
     var panelId = 'panel-' + m.id;
@@ -96,7 +102,7 @@
     // and the panel in the other two, so the description reads alongside the
     // mandate rather than under it.
     //
-    // The panel is written for every mandate, including the four with no
+    // The panel is written for every mandate, including any with no
     // description, so detail view has one uniform shape. It carries the hidden
     // attribute in card view rather than being styled away, so a screen reader
     // is told the same thing the page shows.
@@ -106,9 +112,10 @@
           '<p class="mandate__sector">' + escapeHtml(m.sector) + '</p>' +
           '<h2 class="mandate__title">' + escapeHtml(m.project) + '</h2>' +
           '<dl class="mandate__facts">' +
-            '<dt>Client</dt><dd>' + escapeHtml(m.client) + '</dd>' +
-            '<dt>Geography</dt><dd>' + escapeHtml(m.geography) + '</dd>' +
-            '<dt>Counterparty</dt><dd>' + escapeHtml(m.clientType) + '</dd>' +
+            fact('Client', m.client) +
+            fact('Geography', m.geography) +
+            fact('Counterparty', m.clientType) +
+            fact('Year', m.year) +
           '</dl>' +
         '</div>' +
         '<div class="mandate__panel" id="' + panelId + '"' +
@@ -173,7 +180,7 @@
     if (state.country && m.countries.indexOf(state.country) === -1) return false;
     if (state.q) {
       var hay = (m.project + ' ' + m.client + ' ' + m.geography + ' ' +
-                 m.sector + ' ' + m.description).toLowerCase();
+                 m.sector + ' ' + m.year + ' ' + m.description).toLowerCase();
       // Every word typed must appear somewhere in the record.
       var words = state.q.toLowerCase().split(/\s+/).filter(Boolean);
       for (var i = 0; i < words.length; i++) {
